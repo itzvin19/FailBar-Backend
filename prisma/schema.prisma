@@ -1,0 +1,97 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Type {
+  id     Int     @id @default(autoincrement())
+  name   String
+  drinks Drink[]
+}
+
+model Category {
+  id     Int     @id @default(autoincrement())
+  name   String
+  drinks Drink[]
+}
+
+model Drink {
+  id          Int          @id @default(autoincrement())
+  name        String
+  price       Float
+  active      Boolean      @default(true)
+  offer_price Float        @default(0)
+  discount    Float        @default(0)
+  popularity  Int          @default(0)
+  typeId      Int
+  size        String
+  type        Type         @relation(fields: [typeId], references: [id])
+  imageUrl    String
+  categoryId  Int
+  category    Category     @relation(fields: [categoryId], references: [id])
+  orders      OrderDrink[]
+}
+
+model OrderDrink {
+  orderId  Int
+  drinkId  Int
+  quantity Int   @default(1)
+  subtotal Float
+
+  order Order @relation(fields: [orderId], references: [id])
+  drink Drink @relation(fields: [drinkId], references: [id])
+
+  @@id([orderId, drinkId])
+}
+
+model Status {
+  id     Int     @id @default(autoincrement())
+  name   String
+  orders Order[]
+}
+
+model Order {
+  id           Int          @id @default(autoincrement())
+  ammount      Float
+  address      String
+  customerName String
+  payedAt      DateTime?
+  confirmedAt  DateTime?
+  completedAt  DateTime?
+  canceledAt   DateTime?
+  phone        String
+  payCode      String
+  comment      String       @default("")
+  popularity   Int          @default(0)
+  statusId     Int
+  status       Status       @relation(fields: [statusId], references: [id])
+  userId       Int?
+  user         User?        @relation(fields: [userId], references: [id])
+  drinks       OrderDrink[]
+}
+
+model User {
+  id        Int     @id @default(autoincrement())
+  email     String  @unique
+  password  String
+  address   String
+  phone     String
+  name      String
+  lastName  String
+  isAdmin   Boolean @default(false)
+  confirmed Boolean @default(false)
+  orders    Order[]
+  token     Token[]
+}
+
+model Token {
+  id        Int      @id @default(autoincrement())
+  token     String   @unique
+  userId    Int
+  createdAt DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
